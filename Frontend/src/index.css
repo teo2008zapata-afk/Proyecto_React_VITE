@@ -1,0 +1,45 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  background: #09090f;
+  color: #f4f4f5;
+}
+
+html {
+  min-width: 320px;
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+}
+
+#root {
+  display: flex;
+  min-height: 100svh;
+  flex-direction: column;
+}
+
+.product-image {
+  border-radius: 1rem;
+  filter: saturate(1.08) contrast(1.035);
+  outline: 1px solid rgb(167 139 250 / 14%);
+  outline-offset: -1px;
+  transition:
+    filter 240ms ease,
+    box-shadow 240ms ease;
+}
+
+.product-image:hover {
+  filter: saturate(1.16) contrast(1.06);
+  box-shadow: 0 0 24px rgb(139 92 246 / 16%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-image {
+    transition: none;
+  }
+}
