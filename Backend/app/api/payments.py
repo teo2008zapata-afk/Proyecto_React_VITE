@@ -381,12 +381,24 @@ def create_mercadopago_checkout(
                 settings.mercadopago_webhook_url
             )
 
+    try:
         checkout_url = create_preference(
             preference_payload,
             settings.mercadopago_access_token,
             str(order_id),
             settings.mercadopago_environment,
         )
+    except APIError:
+        with connection() as conn:
+            conn.execute(
+                """
+                UPDATE orders
+                SET status = 'error', updated_at = now()
+                WHERE id = %s AND status = 'pending'
+                """,
+                (order_id,),
+            )
+        raise
 
     return {
         "checkoutUrl": checkout_url,

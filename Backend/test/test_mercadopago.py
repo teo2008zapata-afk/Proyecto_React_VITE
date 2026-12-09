@@ -1,10 +1,16 @@
 import hashlib
 import hmac
 import json
+import uuid
+from dataclasses import replace
 
 import pytest
 
-from app.api.payments import _validate_mercadopago_payment
+from app.api.payments import (
+    _validate_mercadopago_payment,
+    create_mercadopago_checkout,
+)
+from app.config import settings
 from app.errors import APIError
 from app.mercadopago import create_preference, verify_webhook_signature
 
@@ -106,3 +112,84 @@ def test_payment_validation_requires_matching_order_total_and_currency():
     payment["transaction_amount"] = 1249
     with pytest.raises(APIError, match="no coinciden"):
         _validate_mercadopago_payment(payment, order)
+
+
+def test_checkout_creates_preference_after_database_transaction(
+    monkeypatch,
+):
+    product_id = uuid.uuid4()
+    customer = {
+        "firstName": "Ana",
+        "lastName": "Prueba",
+        "email": "buyer@example.test",
+        "phone": "3001234567",
+        "address": "Calle 10",
+    }
+    product = {
+        "id": product_id,
+        "name": "Producto",
+        "sku": "SKU-1",
+        "price": "1250.00",
+        "stock": 5,
+        "reservedStock": 0,
+    }
+
+    class FakeResult:
+        def __init__(self, *, row=None, rows=None):
+            self.row = row
+            self.rows = rows or []
+
+        def fetchone(self):
+            return self.row
+
+        def fetchall(self):
+            return self.rows
+
+    class FakeConnection:
+        def execute(self, query, _parameters):
+            if "FROM users" in query:
+                return FakeResult(row=customer)
+            if "FROM products p" in query:
+                return FakeResult(rows=[product])
+            return FakeResult()
+
+    class FakeTransaction:
+        closed = False
+
+        def __enter__(self):
+            return FakeConnection()
+
+        def __exit__(self, *_args):
+            self.closed = True
+
+    transaction = FakeTransaction()
+    monkeypatch.setattr(
+        "app.api.payments.connection",
+        lambda: transaction,
+    )
+    monkeypatch.setattr(
+        "app.api.payments.settings",
+        replace(
+            settings,
+            frontend_url="https://store.example.test",
+            mercadopago_access_token="test-token",
+            mercadopago_environment="sandbox",
+            mercadopago_webhook_url=None,
+        ),
+    )
+
+    def create_preference_after_commit(*_args):
+        assert transaction.closed
+        return "https://sandbox.mercadopago.com/checkout"
+
+    monkeypatch.setattr(
+        "app.api.payments.create_preference",
+        create_preference_after_commit,
+    )
+
+    response = create_mercadopago_checkout(
+        {"items": [{"productId": str(product_id), "quantity": 1}]},
+        {"id": "user-1"},
+    )
+
+    assert response["checkoutUrl"] == "https://sandbox.mercadopago.com/checkout"
