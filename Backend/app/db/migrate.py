@@ -8,6 +8,7 @@ SCHEMA_PATH = Path(__file__).resolve().with_name("schema.sql")
 def main() -> None:
     pool = get_pool()
     try:
+        pool.open(wait=True)
         schema = SCHEMA_PATH.read_text(encoding="utf-8")
         with pool.connection() as conn:
             conn.execute(schema, prepare=False)
