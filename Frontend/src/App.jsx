@@ -35,11 +35,13 @@ function AppLayout() {
     "users:read",
     "roles:read",
     "products:read",
+    "orders:read",
   ].some((permission) => permissions.includes(permission));
   const adminSections = [
     ["users", "users:read"],
     ["roles", "roles:read"],
     ["products", "products:read"],
+    ["orders", "orders:read"],
   ].filter(([, permission]) => permissions.includes(permission));
   const defaultAdminTab =
     user?.role === "admin" ? "overview" : adminSections[0]?.[0] || "users";
@@ -111,7 +113,14 @@ function AppLayout() {
             <Route
               path="/admin"
               element={
-                <ProtectedRoute requiredPermissions={["users:read", "roles:read", "products:read"]}>
+                <ProtectedRoute
+                  requiredPermissions={[
+                    "users:read",
+                    "roles:read",
+                    "products:read",
+                    "orders:read",
+                  ]}
+                >
                   <Admin tab={activeAdminTab} />
                 </ProtectedRoute>
               }

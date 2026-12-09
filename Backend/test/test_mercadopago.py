@@ -9,6 +9,7 @@ import pytest
 from app.api.payments import (
     _validate_mercadopago_payment,
     create_mercadopago_checkout,
+    get_order_history,
 )
 from app.config import settings
 from app.errors import APIError
@@ -193,3 +194,70 @@ def test_checkout_creates_preference_after_database_transaction(
     )
 
     assert response["checkoutUrl"] == "https://sandbox.mercadopago.com/checkout"
+
+
+def test_order_history_returns_the_authenticated_users_orders_and_items(
+    monkeypatch,
+):
+    order = {
+        "id": uuid.uuid4(),
+        "reference": "DS-0123456789ABCDEF0123456789ABCDEF",
+        "status": "approved",
+        "amount_in_cents": 125000,
+        "currency": "COP",
+        "transactionId": "123456789",
+        "createdAt": "2026-12-09T12:00:00+00:00",
+        "expiresAt": None,
+    }
+    item = {
+        "name": "Producto de prueba",
+        "sku": "SKU-1",
+        "quantity": 2,
+        "unitPrice": "625.00",
+        "lineTotalInCents": 125000,
+    }
+
+    class FakeResult:
+        def __init__(self, rows):
+            self.rows = rows
+
+        def fetchall(self):
+            return self.rows
+
+    class FakeConnection:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_args):
+            return None
+
+        def execute(self, query, parameters):
+            if "FROM orders" in query:
+                assert parameters == ("customer-1",)
+                return FakeResult([order])
+            if "FROM order_items" in query:
+                assert parameters == (order["id"],)
+                return FakeResult([item])
+            raise AssertionError("Unexpected query")
+
+    monkeypatch.setattr(
+        "app.api.payments.connection",
+        FakeConnection,
+    )
+
+    response = get_order_history({"id": "customer-1"})
+
+    assert response == {
+        "orders": [
+            {
+                "reference": order["reference"],
+                "status": order["status"],
+                "amountInCents": order["amount_in_cents"],
+                "currency": order["currency"],
+                "transactionId": order["transactionId"],
+                "createdAt": order["createdAt"],
+                "expiresAt": order["expiresAt"],
+                "items": [item],
+            }
+        ]
+    }

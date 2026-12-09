@@ -10,6 +10,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.cors import CORSMiddleware
 
 from app.api import (
+    admin_orders,
     admin_products,
     admin_roles,
     admin_users,
@@ -163,6 +164,11 @@ def create_app(run_startup_checks: bool = True) -> FastAPI:
         admin_products.router,
         prefix="/api/admin/products",
         tags=["admin-products"],
+    )
+    application.include_router(
+        admin_orders.router,
+        prefix="/api/admin/orders",
+        tags=["admin-orders"],
     )
     return application
 

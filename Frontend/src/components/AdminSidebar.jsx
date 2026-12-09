@@ -36,6 +36,7 @@ export default function AdminSidebar({
     { id: "users", label: "Usuarios", permission: "users:read" },
     { id: "roles", label: "Roles y permisos", permission: "roles:read" },
     { id: "products", label: "Productos", permission: "products:read" },
+    { id: "orders", label: "Pedidos", permission: "orders:read" },
   ].filter(
     (section) => !section.permission || permissions.includes(section.permission),
   );

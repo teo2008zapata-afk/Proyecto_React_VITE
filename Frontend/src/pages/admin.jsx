@@ -10,6 +10,7 @@ import {
 } from "../services/adminApi.js";
 import { useAuth } from "../contexts/useAuth.js";
 import AdminProducts from "../components/AdminProducts.jsx";
+import AdminOrders from "../components/AdminOrders.jsx";
 import AdminOverview from "../components/AdminOverview.jsx";
 import { getUserDisplayName } from "../utils/userDisplay.js";
 import { normalizeSearchValue } from "../utils/search.js";
@@ -808,6 +809,8 @@ export default function Admin({ tab }) {
             )}
           </div>
         </section>
+          ) : tab === "orders" ? (
+            <AdminOrders />
           ) : (
             <AdminProducts canManage={canManageProducts} />
           )}

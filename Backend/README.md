@@ -47,6 +47,8 @@ iniciales y aplica las actualizaciones idempotentes.
   requiere iniciar sesión.
 - `POST /api/payments/mercadopago/verify`: verifica un pago con la API de
   Mercado Pago usando el token privado del Backend; requiere iniciar sesión.
+- `GET /api/payments/orders`: lista los pedidos y productos del usuario
+  autenticado.
 - `GET /api/payments/orders/{reference}`: consulta el estado de un pedido propio.
 - `POST /api/payments/mercadopago/webhook`: valida el aviso firmado de Mercado
   Pago y consulta el pago directamente en su API.
@@ -59,6 +61,8 @@ iniciales y aplica las actualizaciones idempotentes.
 - `GET /api/admin/roles/permissions`: lista los permisos disponibles; requiere `roles:read`.
 - `PUT /api/admin/roles/{role_code}`: actualiza permisos del rol; requiere `roles:manage`.
 - `GET /api/admin/products`: lista productos activos e inactivos; requiere `products:read`.
+- `GET /api/admin/orders`: lista hasta 500 pedidos recientes con el usuario y
+  los productos asociados; requiere `orders:read`.
 - `POST /api/admin/products`: crea un producto; requiere `products:manage`.
 - `PUT /api/admin/products/{product_id}`: actualiza un producto; requiere `products:manage`.
 - `DELETE /api/admin/products/{product_id}`: elimina permanentemente un producto; requiere `products:manage`.

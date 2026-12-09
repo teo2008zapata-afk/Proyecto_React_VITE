@@ -155,6 +155,7 @@ VALUES
   ('users:manage', 'Administrar usuarios'),
   ('roles:read', 'Consultar roles y permisos'),
   ('roles:manage', 'Administrar roles y permisos'),
+  ('orders:read', 'Consultar pedidos'),
   ('products:read', 'Consultar productos'),
   ('products:manage', 'Administrar productos')
 ON CONFLICT (permission_code) DO NOTHING;
@@ -168,6 +169,7 @@ VALUES
   ('admin', 'users:manage'),
   ('admin', 'roles:read'),
   ('admin', 'roles:manage'),
+  ('admin', 'orders:read'),
   ('admin', 'products:read'),
   ('admin', 'products:manage'),
   ('employee', 'products:read'),

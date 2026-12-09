@@ -409,6 +409,27 @@ def create_mercadopago_checkout(
     }
 
 
+@router.get("/orders")
+def get_order_history(
+    user: dict = Depends(current_user),
+):
+    with connection() as conn:
+        orders = conn.execute(
+            """
+            SELECT id, reference, status, amount_in_cents, currency,
+                   payment_id AS "transactionId",
+                   created_at AS "createdAt", expires_at AS "expiresAt"
+            FROM orders
+            WHERE user_id = %s
+            ORDER BY created_at DESC, id DESC
+            """,
+            (user["id"],),
+        ).fetchall()
+        return {
+            "orders": [_serialize_order(conn, order) for order in orders]
+        }
+
+
 @router.get("/orders/{reference}")
 def get_order_status(
     reference: str,

@@ -56,6 +56,14 @@ export async function getAdminProducts() {
   return data.products;
 }
 
+export async function getAdminOrders() {
+  const data = await adminRequest("/admin/orders");
+  if (!Array.isArray(data?.orders)) {
+    throw new Error("El Backend respondió con una lista de pedidos no válida.");
+  }
+  return data.orders;
+}
+
 export async function createAdminProduct(product) {
   return adminRequest("/admin/products", { method: "POST", body: product });
 }

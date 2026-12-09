@@ -22,3 +22,11 @@ export async function verifyMercadoPagoPayment(reference, paymentId) {
 export async function getOrderStatus(reference) {
   return request(`/payments/orders/${encodeURIComponent(reference)}`);
 }
+
+export async function getOrderHistory() {
+  const result = await request("/payments/orders");
+  if (!Array.isArray(result?.orders)) {
+    throw new Error("El Backend respondió con un historial de pedidos no válido.");
+  }
+  return result.orders;
+}

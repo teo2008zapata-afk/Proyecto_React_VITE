@@ -20,6 +20,7 @@ ADMIN_CORE_PERMISSIONS = {
     "users:manage",
     "roles:read",
     "roles:manage",
+    "orders:read",
 }
 
 

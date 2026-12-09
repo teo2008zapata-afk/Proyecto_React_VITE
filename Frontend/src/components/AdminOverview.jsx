@@ -249,7 +249,7 @@ export default function AdminOverview({ refreshKey, roles, users }) {
         </section>
 
         <p className="rounded-xl border border-violet-300/10 bg-violet-400/5 px-4 py-3 text-sm text-zinc-400 xl:col-span-2">
-          Los pedidos quedan registrados; su administración desde el panel aún no está habilitada.
+          Consulta los clientes, productos y estados de compra en la pestaña Pedidos.
         </p>
       </div>
     </section>
